@@ -9,14 +9,15 @@ handful of files into `dist/`, and a workflow publishes that to GitHub Pages.
 | Path | Responsibility |
 | --- | --- |
 | `scripts/lib/discover.mjs` | GitHub API paging, repo filtering, URL normalization, asset probing |
-| `scripts/lib/render-seo.mjs` | `robots.txt`, sitemap index and urlset, `llms.txt`, `llms-full.txt` |
+| `scripts/lib/render-seo.mjs` | `robots.txt`, sitemap index and urlset, `llms.txt`, `llms-full.txt`, `projects.json`, `releases.xml` |
 | `scripts/lib/render-html.mjs` | `index.html`, `404.html`, JSON-LD, HTML escaping |
 | `scripts/lib/render-art.mjs` | Generated SVG card art, seeded by repo name and tinted by language |
 | `scripts/lib/render-og.mjs` | SVG source of the social card `og.png`, and the PNG chunk functions |
 | `scripts/make-og.mjs` | `npm run og`: writes `src/og.svg` and `src/og.png`. Not a part of the build |
-| `identity/` | Shared design tokens for all the operator's sites; see `identity/README.md` |
+| `identity/` | Shared design tokens for all the operator's sites, version 1.2.0 in `tokens.json`; see `identity/README.md`. `identity/dist/` is committed, and the build copies it and `tokens.json` to `dist/identity/` |
 | `scripts/build.mjs` | Orchestrates discover → enrich → render → write `dist/` |
-| `scripts/verify.mjs` | Post-build checks, including live URL fetches |
+| `scripts/check-dist.mjs` | `npm run check`: the offline quality gate on a built `dist/` |
+| `scripts/verify.mjs` | `npm run verify`: post-deploy checks with live URL fetches |
 | `src/` | Templates, stylesheet, icons — copied or filled. `og.svg` and `og.png` are made by `npm run og` and committed |
 
 ## How the project list is built
@@ -334,8 +335,14 @@ removes item counts and positions from VoiceOver.
 an unfilled `{{SLOT}}`, a missing local file or asset, an image without `alt`,
 width or height, an `http://` URL, JSON-LD that does not parse or lacks Person,
 WebSite or ProfilePage, a project count in `projects.json` that differs from
-the cards, a sitemap URL on another origin, and a file over its size budget
-(`BUDGETS`). It reads files only, so it gives the same result on every run.
+the cards, a sitemap URL on another origin, a `releases.xml` that is not an Atom
+feed or has an entry without an id, a title, a link or a date, and a file over
+its size budget (`BUDGETS`). It reads files only, so it gives the same result on
+every run.
+
+The budgets, in bytes, uncompressed: `index.html` 60 000, `404.html` 10 000,
+`styles.css` 20 000, `webmcp.js` 10 000, `projects.json` 50 000, `releases.xml`
+200 000, and 8 000 for each file in `dist/cards/`.
 
 - `deploy.yml` runs it after the build and before the upload. A failed check
   stops the deploy, also for the daily scheduled build.
@@ -350,9 +357,12 @@ the cards, a sitemap URL on another origin, and a file over its size budget
 ## Deployment
 
 `.github/workflows/deploy.yml` runs `npm test`, then `npm run build`, then
-publishes `dist/`. It triggers on push to `main`, on a daily cron so newly
+`npm run check`, then publishes `dist/`. It triggers on push to `main`, on a daily cron so newly
 published project sites appear without a push here, and on manual dispatch.
-Nothing generated is ever committed — `dist/` is gitignored.
+`dist/` is gitignored. Only three kinds of generated files are committed:
+`src/og.svg` and `src/og.png` (made by `npm run og`), and the bundles in
+`identity/dist/` (made by `identity/build.mjs`). Tests keep each one equal to
+its source.
 
 `npm run verify` is intentionally **not** part of the workflow: it checks live
 URLs, which only exist after a deploy. Run it locally.

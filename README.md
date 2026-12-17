@@ -30,9 +30,11 @@ as the standard is concerned; only the origin-root copy counts. So:
 ## What this is
 
 `src/index.html`, `src/404.html`, and `src/styles.css` are hand-written templates.
-Everything else the site serves — the project card grid, `robots.txt`, `sitemap.xml`,
-`sitemap-pages.xml`, `llms.txt`, and `llms-full.txt` — is generated at build time from
-live calls to the GitHub API (`scripts/lib/discover.mjs`). The build enumerates the
+The build generates the project card grid, the 404 project list, `robots.txt`,
+`sitemap.xml`, `sitemap-pages.xml`, `llms.txt`, `llms-full.txt`, `projects.json` and the
+release feed `releases.xml` from live calls to the GitHub API (`scripts/lib/discover.mjs`).
+The build copies the other files from `src/` and from `identity/` without a change. The
+social card `src/og.png` is a committed file: `npm run og` makes it, not the build. The build enumerates the
 owner's public, non-fork, non-archived repositories that have GitHub Pages enabled and
 turns each one into a card and a set of SEO/LLM-discovery entries.
 
@@ -47,6 +49,8 @@ drops out of the next build.
 ```sh
 npm test      # unit tests: node --test "test/**/*.test.mjs"
 npm run build # calls the live GitHub API, writes dist/
+npm run check # offline quality gate on dist/ (scripts/check-dist.mjs)
+npm run og    # makes src/og.svg and src/og.png; needs Chromium or Chrome
 npm run verify # live checks against the deployed site (post-deploy only)
 ```
 
@@ -75,5 +79,6 @@ discovered, the sitemap index routing rule, and the constraints worth preserving
 
 `.github/workflows/deploy.yml` runs on push to `main`, on a daily schedule (so a newly
 published project site shows up even without a push to this repo), and on manual
-dispatch. It runs `npm test` then `npm run build` on Node 24, then publishes `dist/` to
-GitHub Pages via `actions/deploy-pages`.
+dispatch. It runs `npm test`, `npm run build` and `npm run check` on Node 24, then
+publishes `dist/` to GitHub Pages via `actions/deploy-pages`. A failed check stops the
+deploy.
