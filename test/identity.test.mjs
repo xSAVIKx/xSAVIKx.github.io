@@ -48,6 +48,12 @@ test('no bundle sets a brand colour: projects keep their own accent', () => {
   }
 });
 
+test('the web manifest background is an identity page background', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../src/site.webmanifest', import.meta.url), 'utf8'));
+  assert.ok([t.color.bg.light, t.color.bg.dark].includes(manifest.background_color.toLowerCase()),
+    `background_color ${manifest.background_color}`);
+});
+
 test('the hub stylesheet uses the identity values, so the two cannot drift', () => {
   const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
   const blocks = [...css.matchAll(/:root\s*\{([^}]*)\}/g)].map((m) => m[1]);
