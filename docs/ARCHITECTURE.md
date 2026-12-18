@@ -72,7 +72,7 @@ The key is the repository name. The fields are:
 | --- | --- | --- |
 | `displayName` | The repository name as the visible name | Card title, `llms.txt`, `llms-full.txt`, JSON-LD `name`, `displayName` in `projects.json`, `og.png` |
 | `description` | The GitHub repository description | Card, `llms.txt`, `llms-full.txt`, `projects.json`, JSON-LD |
-| `language` | The main language that GitHub calculates | Card fact line and dot colour, `llms-full.txt`, `projects.json`, JSON-LD, keywords |
+| `language` | The main language that GitHub calculates | Card fact line and dot colour, `llms-full.txt`, `projects.json`, JSON-LD |
 
 `applyOverrides` in `scripts/lib/discover.mjs` applies the texts one time, before the
 renderers get the list. Thus each output shows the same value.

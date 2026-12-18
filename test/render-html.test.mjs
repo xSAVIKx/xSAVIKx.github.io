@@ -443,3 +443,20 @@ test('the Project sites row has a visible link to the release feed', () => {
   assert.ok(html.includes('<link rel="alternate" type="application/atom+xml" href="/releases.xml" title="Releases">'));
   assert.ok(html.includes('<li><a href="/releases.xml">Atom feed</a></li>'));
 });
+
+test('the footer build date uses the same format as the card dates', () => {
+  const m = html.match(/Last built <time datetime="([^"]+)">([^<]+)<\/time>/);
+  assert.ok(m, 'the footer has a build date');
+  assert.match(m[2], /^\d{1,2} [A-Z][a-z]{2} \d{4}$/);
+  assert.equal(new Date(m[1]).toISOString(), m[1]);
+});
+
+test('the page has no keywords meta tag', () => {
+  assert.ok(!/<meta name="keywords"/.test(html));
+});
+
+test('the Featured label is muted text, not the link colour', () => {
+  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const rule = css.match(/\.eyebrow\s*\{[^}]*\}/)?.[0] ?? '';
+  assert.match(rule, /color: var\(--muted\)/);
+});

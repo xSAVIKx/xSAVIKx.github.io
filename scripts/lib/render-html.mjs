@@ -124,7 +124,7 @@ function renderLinks(owner) {
     .join('');
 }
 
-/** Topics across all projects, most frequent first. Feeds knowsAbout and keywords. */
+/** Topics across all projects, most frequent first. Feeds knowsAbout. */
 export function topTopics(projects, limit = 12) {
   const counts = new Map();
   for (const p of projects) for (const t of p.topics) counts.set(t, (counts.get(t) ?? 0) + 1);
@@ -288,7 +288,6 @@ export function renderOgAlt(owner, projects) {
 
 export function renderIndex({ template, owner, projects, now, verification = {} }) {
   const title = `${owner.name} — open-source projects`;
-  const langs = languages(projects).slice(0, 4);
   const description = renderDescription(owner, projects);
   return fill(template, {
     ORIGIN: htmlEscape(SITE_ORIGIN),
@@ -296,7 +295,6 @@ export function renderIndex({ template, owner, projects, now, verification = {} 
     TITLE: htmlEscape(title),
     DESCRIPTION: htmlEscape(description),
     OG_ALT: htmlEscape(renderOgAlt(owner, projects)),
-    KEYWORDS: htmlEscape([...langs, ...topTopics(projects, 8)].join(', ')),
     NAME: htmlEscape(owner.name),
     LOGIN: htmlEscape(owner.login),
     PRIMARY: htmlEscape(PRIMARY_SITE),
@@ -311,7 +309,7 @@ export function renderIndex({ template, owner, projects, now, verification = {} 
     STATS: renderStats(projects),
     CARDS: renderCards(projects),
     JSONLD: renderJsonLd(owner, projects, now),
-    BUILT: isoDate(now),
+    BUILT: shortDate(now),
     BUILT_ISO: new Date(now).toISOString(),
   });
 }
