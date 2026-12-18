@@ -201,7 +201,7 @@ export function renderJsonLd(owner, projects, now) {
           itemListElement: projects.map((p, i) => ({
             '@type': 'ListItem',
             position: i + 1,
-            url: p.url,
+            // Google list rules: a ListItem has either url or a full item, not both.
             item: {
               '@type': 'SoftwareSourceCode',
               '@id': `${p.url}#software`,

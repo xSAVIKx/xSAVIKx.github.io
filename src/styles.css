@@ -42,7 +42,7 @@ body {
   padding: 0.75rem 1rem;
   border-radius: 0 0 6px 0;
 }
-.skip:focus { left: 0; top: 0; z-index: 10; }
+.skip:focus { left: 0.5rem; top: 0.5rem; z-index: 10; }
 
 a { color: var(--accent); }
 a:focus-visible,

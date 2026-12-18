@@ -214,6 +214,7 @@ test('JSON-LD parses and describes a Person, the site, and the project list', ()
   assert.equal(list.numberOfItems, projects.length);
   for (const [i, entry] of list.itemListElement.entries()) {
     assert.equal(entry.item['@type'], 'SoftwareSourceCode');
+    assert.equal(entry.url, undefined, 'a ListItem with an item has no url');
     assert.equal(entry.item.codeRepository, projects[i].repoUrl);
     assert.equal(entry.item.author['@id'], person['@id']);
   }
